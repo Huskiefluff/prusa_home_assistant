@@ -1,5 +1,10 @@
 # Prusa Connect for Home Assistant
 
+> **About this copy:** a fork of [Nyyks/prusa_home_assistant](https://github.com/Nyyks/prusa_home_assistant) 3.3.1,
+> itself based on the work of [npolanosky](https://github.com/npolanosky/prusa_home_assistant) and [sq3tle](https://github.com/sq3tle/prusa_mini_home_assistant).
+> Version 3.3.2 replaces the device registry calls that Home Assistant removes in 2027.8 and 2027.12, and needs Home Assistant 2026.12 or newer.
+> Not an official Prusa project.
+
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/v/release/npolanosky/prusa_home_assistant)](https://github.com/npolanosky/prusa_home_assistant/releases)
 [![License: MIT](https://img.shields.io/github/license/npolanosky/prusa_home_assistant)](LICENSE)

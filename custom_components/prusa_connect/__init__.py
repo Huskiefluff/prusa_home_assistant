@@ -18,7 +18,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_create_clientsession, async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -48,6 +48,7 @@ from .const import (
     CONNECTION_TYPE_LOCAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    MANUFACTURER,
     PLATFORMS,
     URL_BASE,
 )
@@ -163,6 +164,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: PrusaConfigEntry) -> boo
     # No update listener: token rotation updates the entry data and must not
     # reload it. The options flow schedules a reload itself.
     entry.runtime_data = runtime
+    # Register the printers first: their cameras are linked to them by device id.
+    registry = dr.async_get(hass)
+    for printer_id, coordinator in runtime.coordinators.items():
+        registry.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(DOMAIN, printer_id)},
+            name=coordinator.data.name or entry.title or "Prusa printer",
+            manufacturer=MANUFACTURER,
+        )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -233,7 +243,6 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
 def get_coordinator(hass: HomeAssistant, device_id: str) -> PrinterCoordinator:
     """Return the coordinator of a printer device."""
     from homeassistant.exceptions import ServiceValidationError
-    from homeassistant.helpers import device_registry as dr
 
     device = dr.async_get(hass).async_get(device_id)
     if device is None:

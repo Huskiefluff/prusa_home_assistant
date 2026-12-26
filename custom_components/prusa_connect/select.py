@@ -23,6 +23,7 @@ from .camera_control import (
     VIDEO_QUALITIES,
     CameraController,
     async_setup_camera_entities,
+    printer_device_id,
 )
 from .const import DOMAIN, MANUFACTURER
 from .coordinator import CloudPrinterCoordinator
@@ -210,8 +211,11 @@ class PrusaCameraRotationSelect(CoordinatorEntity[CloudPrinterCoordinator], Sele
             identifiers={(DOMAIN, f"camera_{camera_id}")},
             name=self._camera.get("name") or "Prusa camera",
             manufacturer=MANUFACTURER,
-            via_device=(DOMAIN, coordinator.printer_id),
         )
+        if via := printer_device_id(
+            coordinator.hass, coordinator.config_entry.entry_id, coordinator.printer_id
+        ):
+            self._attr_device_info.via_device_id = via
 
     @property
     def _camera(self) -> dict[str, Any]:

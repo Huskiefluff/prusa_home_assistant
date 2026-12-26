@@ -404,6 +404,12 @@ CAMERA_ERRORS = {
 }
 
 
+def printer_device_id(hass: HomeAssistant, entry_id: str, printer_id: str) -> str | None:
+    """Device registry id of a printer, to link its cameras to it."""
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, printer_id), entry_id)
+    return device.id if device else None
+
+
 def parse_features(value: Any) -> set[str]:
     """Camera feature flags: a list, a JSON list or a comma separated string."""
     if isinstance(value, (list, tuple, set)):
@@ -721,12 +727,15 @@ class CameraController:
             name=self.camera.get("name") or "Prusa camera",
             manufacturer=MANUFACTURER,
             model="Prusa camera",
-            via_device=(DOMAIN, self.printer_id),
         )
+        if self._entry_id is not None and (
+            via := printer_device_id(self.hass, self._entry_id, self.printer_id)
+        ):
+            info.via_device_id = via
         if sw := system.get("fw_version") or self.info.get("fw_version"):
-            info["sw_version"] = sw
+            info.sw_version = sw
         if hw := system.get("hw_version") or self.info.get("hw_version"):
-            info["hw_version"] = hw
+            info.hw_version = hw
         return info
 
     @callback
